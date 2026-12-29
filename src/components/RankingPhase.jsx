@@ -4,7 +4,7 @@ import { Reorder, AnimatePresence } from 'framer-motion';
 import { ResetConfirmModal } from './ResetConfirmModal';
 import { ArrowLeft, Trophy, RotateCcw } from 'lucide-react';
 import { DraggableCard } from './DraggableCard';
-import { moveCard as moveCardFn } from '../lib/sorting';
+import { moveCard as moveCardFn, describeRankedProgress } from '../lib/sorting';
 
 const CATEGORIES = [
   { key: 'veryImportant', label: 'Very Important', color: 'bg-ember' },
@@ -142,7 +142,7 @@ export function RankingPhase({ state, save, reset }) {
       {showResetConfirm && (
         <ResetConfirmModal
           titleId="ranking-reset-title"
-          message={`You've ranked ${totalRanked} values across 3 categories. This will clear all your progress and start from scratch.`}
+          message={describeRankedProgress(state)}
           onConfirm={() => { reset(); setShowResetConfirm(false); }}
           onCancel={() => setShowResetConfirm(false)}
         />

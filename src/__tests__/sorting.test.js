@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sortValue, unsortValue, moveCard, getRemainingValues } from '../lib/sorting';
+import { sortValue, unsortValue, moveCard, getRemainingValues, describeRankedProgress } from '../lib/sorting';
 import { ALL_VALUES } from '../values';
 
 const emptyState = {
@@ -200,5 +200,35 @@ describe('getRemainingValues', () => {
     const remaining = getRemainingValues(state);
     expect(remaining[0].id).toBe(1);
     expect(remaining[1].id).toBe(3);
+  });
+});
+
+describe('describeRankedProgress', () => {
+  it('counts only the categories in use and names the top value', () => {
+    const state = { veryImportant: [], important: [v2, v3], notImportant: [v1] };
+    expect(describeRankedProgress(state)).toBe(
+      `You've ranked 3 values across 2 categories, with ${v2.name} at the top. This will clear all your progress and start from scratch.`,
+    );
+  });
+
+  it('prefers Very Important over Important for the top value', () => {
+    const state = { veryImportant: [v3], important: [v1], notImportant: [v2] };
+    expect(describeRankedProgress(state)).toMatch(`across 3 categories, with ${v3.name} at the top.`);
+  });
+
+  it('falls back to Not Important when it is the only category used', () => {
+    const state = { veryImportant: [], important: [], notImportant: [v1, v2] };
+    expect(describeRankedProgress(state)).toMatch(`You've ranked 2 values in 1 category, with ${v1.name} at the top.`);
+  });
+
+  it('uses singular wording for a single value', () => {
+    const state = { veryImportant: [v1], important: [], notImportant: [] };
+    expect(describeRankedProgress(state)).toMatch(/^You've ranked 1 value in 1 category,/);
+  });
+
+  it('says nothing is ranked for an empty session instead of "0 values across 3 categories"', () => {
+    expect(describeRankedProgress(emptyState)).toBe(
+      "You haven't ranked any values yet. This will start from scratch.",
+    );
   });
 });

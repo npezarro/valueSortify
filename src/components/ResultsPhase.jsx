@@ -4,6 +4,7 @@ import { ArrowLeft, Download, ChevronDown, RotateCcw, Trophy, Star } from 'lucid
 import { ResetConfirmModal } from './ResetConfirmModal';
 import { buildCSV, buildJSONExport, buildImageBlob, buildPlainText } from '../lib/export';
 import { CATEGORY_COLORS } from '../lib/colors';
+import { describeRankedProgress } from '../lib/sorting';
 
 function ResultGroup({ title, color, borderColor, bgColor, textColor, values }) {
   if (values.length === 0) return null;
@@ -354,7 +355,7 @@ export function ResultsPhase({ state, save, reset }) {
       {showResetConfirm && (
         <ResetConfirmModal
           titleId="results-reset-title"
-          message={`You've ranked ${totalRanked} values across 3 categories. This will clear all your progress and start from scratch.`}
+          message={describeRankedProgress(state)}
           onConfirm={() => { reset(); setShowResetConfirm(false); }}
           onCancel={() => setShowResetConfirm(false)}
         />
