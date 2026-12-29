@@ -54,3 +54,22 @@ export function getRemainingValues(state) {
   ]);
   return ALL_VALUES.filter((v) => !sortedIds.has(v.id));
 }
+
+/**
+ * The sentence the Start Over dialog shows in the Ranking and Results phases,
+ * describing exactly what a reset would discard: the ranked count, how many of
+ * the three categories are actually in use, and the value currently at the top
+ * (same priority fallback as the Results summary header).
+ */
+export function describeRankedProgress(state) {
+  const groups = [state.veryImportant, state.important, state.notImportant];
+  const total = groups.reduce((n, g) => n + g.length, 0);
+  if (total === 0) {
+    return "You haven't ranked any values yet. This will start from scratch.";
+  }
+  const used = groups.filter((g) => g.length > 0).length;
+  const top = groups.find((g) => g.length > 0)[0];
+  const values = `${total} value${total === 1 ? '' : 's'}`;
+  const where = used === 1 ? 'in 1 category' : `across ${used} categories`;
+  return `You've ranked ${values} ${where}, with ${top.name} at the top. This will clear all your progress and start from scratch.`;
+}

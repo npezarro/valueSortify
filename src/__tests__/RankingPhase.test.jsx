@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React, { forwardRef } from 'react';
 
@@ -81,6 +81,25 @@ describe('RankingPhase', () => {
     await user.click(screen.getByText('Start Over'));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText(/ranked 4 values/)).toBeInTheDocument();
+  });
+
+  it('reset dialog names the top value and the categories actually in use', async () => {
+    const user = userEvent.setup();
+    render(<RankingPhase state={defaultState} save={vi.fn()} reset={vi.fn()} />);
+    await user.click(screen.getByText('Start Over'));
+    expect(within(screen.getByRole('dialog')).getByText(
+      "You've ranked 4 values across 3 categories, with COURAGE at the top. This will clear all your progress and start from scratch.",
+    )).toBeInTheDocument();
+  });
+
+  it('reset dialog uses singular wording for one value in one category', async () => {
+    const user = userEvent.setup();
+    const state = { veryImportant: [], important: [makeValue(3, 'WISDOM')], notImportant: [] };
+    render(<RankingPhase state={state} save={vi.fn()} reset={vi.fn()} />);
+    await user.click(screen.getByText('Start Over'));
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByText(/You've ranked 1 value in 1 category, with WISDOM at the top\./)).toBeInTheDocument();
+    expect(dialog.queryByText(/3 categories/)).not.toBeInTheDocument();
   });
 
   it('calls reset on confirm', async () => {

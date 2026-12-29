@@ -40,7 +40,7 @@ GitHub Actions (`.github/workflows/ci.yml`) — Node 22, npm ci, lint, test, bui
 - **Category counter buttons in GridView:** Disabled in card mode (no-op in that context). In grid mode they filter visible cards.
 - **Cross-category card movement:** Colored dot buttons in RankingPhase move cards between categories.
 - **Focus visible rings:** All interactive elements have explicit `:focus-visible` outlines (added April 2026 — no browser-default reliance).
-- **Reset/Start Over:** Available in all phases with confirmation dialog. Clears localStorage.
+- **Reset/Start Over:** Available in all phases with confirmation dialog. Clears localStorage. In the Ranking and Results phases the dialog text comes from `describeRankedProgress(state)` in `lib/sorting.js`: ranked count (singular/plural), the number of categories actually in use (not a hardcoded 3), and the top value (same Very Important → Important → Not Important fallback as the Results summary header). An empty session gets "You haven't ranked any values yet." The Sorting phase keeps its own "categorized N values" wording.
 - **Print layout (Ctrl+P) on Results:** `index.css` defines print-media rules and `print:hidden` utility classes used across `App.jsx`/`ResultsPhase.jsx` to hide screen-only chrome (header, phase instructions, progress bar, Back/Start Over/Export action row) when printing. `ResultsPhase` renders a print-only provenance line ("Personal Values Card Sort · Generated <date>") so a printed copy of the ranked hierarchy reads as an intentional handout. PR #152.
 
 ## Gotchas
